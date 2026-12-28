@@ -162,9 +162,14 @@ public class BrightnessLevelPreferenceController extends AbstractPreferenceContr
 
     @VisibleForTesting
     boolean isInVrMode() {
+        // No VrManagerService when config.disable_vrmanager is set (Android 9's safeGetVrManager)
+        IVrManager vrManager = IVrManager.Stub.asInterface(
+                ServiceManager.getService(Context.VR_SERVICE));
+        if (vrManager == null) {
+            return false;
+        }
         try {
-            return IVrManager.Stub.asInterface(ServiceManager.getService(Context.VR_SERVICE))
-                    .getVrModeState();
+            return vrManager.getVrModeState();
         } catch (RemoteException e) {
             Log.e(TAG, "Failed to check vr mode!", e);
         }
